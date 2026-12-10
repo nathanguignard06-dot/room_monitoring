@@ -1,18 +1,58 @@
-#include <Arduino.h>
+#include "WiFiConnect.hpp"
 
-// put function declarations here:
-int myFunction(int, int);
+/*--- DEFINITIONS ---*/
 
-void setup() {
-  // put your setup code here, to run once:
-  int result = myFunction(2, 3);
+/*---DECLARATIONS---*/
+
+WiFiConnect wifi("ESP32_SETUP");
+
+/*--- GLOBAL VARIABLES ---*/
+bool applicationStarted      = false;   //to start app
+
+//application initializer
+void startApplication()
+{
+  Serial.println("[SYSTEM] Starting application...");
+
+  //all initialisations go in here (example : pinMode(LED_BUILTIN, LOW))
+  wifi.getMac();  //not needed if not using esp-now
+
+  applicationStarted = true;
+
+  Serial.println("[SYSTEM] Application started!");
 }
 
-void loop() {
-  // put your main code here, to run repeatedly:
+void setup()
+{
+  //always start serial monitor, and other debug or visualising methods before wifi.begin()
+  Serial.begin(115200);
+  while(!Serial) {}
+  Serial.println("\nSerial communication started");
+
+  delay(1000);
+
+  if(wifi.begin())
+  {
+    Serial.println("[SYSTEM] WiFi ready");
+    startApplication();
+  }
 }
 
-// put function definitions here:
-int myFunction(int x, int y) {
-  return x + y;
+void loop()
+{
+  if(!applicationStarted)
+  {
+    wifi.handleClient();
+
+    //check if the user successfully configured WiFi
+    if(wifi.isConnected())
+    {
+      Serial.println("[SYSTEM] WiFi configured!");
+      startApplication();
+    }
+  }
+  if(applicationStarted)
+  {
+    //main code in here
+  }
 }
