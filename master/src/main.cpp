@@ -1,9 +1,14 @@
-#include "WiFiConnect.hpp"
+#include "Includes.h"
 
 /*--- DEFINITIONS ---*/
+#define LIGHT 1   //fill in
+#define FAN   2   //fill in
+#define PC    3   //fill in
+
+#define SERIAL_BAUD_R8 115200
 
 /*---DECLARATIONS---*/
-
+InitMaster master(SERIAL_BAUD_R8, LIGHT, FAN, PC);
 WiFiConnect wifi("ESP32_SETUP");
 
 /*--- GLOBAL VARIABLES ---*/
@@ -25,10 +30,7 @@ void startApplication()
 void setup()
 {
   //always start serial monitor, and other debug or visualising methods before wifi.begin()
-  Serial.begin(115200);
-  while(!Serial) {}
-  Serial.println("\nSerial communication started");
-
+  master.begin();
   delay(1000);
 
   if(wifi.begin())
